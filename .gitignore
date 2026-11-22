@@ -3,7 +3,7 @@
 # CACHE DO PYTHON
 # ==========================================
 __pycache__/
-*.pyc
+*.py[cod]
 
 # ==========================================
 # AMBIENTES VIRTUAIS
@@ -19,7 +19,10 @@ venv/
 # ==========================================
 # BANCO LOCAL
 # ==========================================
-faturamento_scada.db
+# Bancos SQLite legados e arquivos locais
+*.db
+*.sqlite
+*.sqlite3
 
 # ==========================================
 # CREDENCIAIS E SEGREDOS
