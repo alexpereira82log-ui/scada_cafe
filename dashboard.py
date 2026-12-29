@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 import io
 
 
-from data.loader import carregar_dados
+from data.loader import carregar_dados, carregar_vendas_hora
 from data.tratamento import tratar_dados
 from services.analises import (
     faturamento_por_mes,
@@ -501,31 +501,15 @@ with tab2:
     # =========================================
     st.markdown("### ⏱️ Vendas por Hora (Média do Mês)")
 
-    service = conectar_drive()
-    FOLDER_ID = "1-EZ342AsYKlkBpaT0Hcvo7f1GH0dW8G4"
-    arquivos = listar_arquivos(service, FOLDER_ID)
-
-    dfs = []
-
-    if arquivos:
-
-        for arq in arquivos:
-
-            nome = arq["name"]
-
-            # 🔥 filtrar pelo mês selecionado
-            if f"{ano}-{str(mes).zfill(2)}" in nome:
-
-                texto = baixar_arquivo(service, arq["id"])
-
-                df_temp = rel.extrair_vendas_por_hora(texto)
-
-                if not df_temp.empty:
-                    dfs.append(df_temp)
-
-        if dfs:
-
-            df_total = pd.concat(dfs)
+    try:
+        df_total = carregar_vendas_hora(int(ano), int(mes))
+    except Exception:
+        st.error(
+            "Não foi possível carregar as vendas por hora do Supabase. "
+            "Tente novamente mais tarde."
+        )
+    else:
+        if not df_total.empty:
 
             # =========================
             # MÉDIA POR HORA
@@ -610,10 +594,7 @@ with tab2:
             st.plotly_chart(fig2, use_container_width=True)
 
         else:
-            st.warning("Nenhum relatório do mês encontrado.")
-
-    else:
-        st.warning("Nenhum relatório encontrado.")
+            st.warning("Nenhum registro de vendas por hora encontrado para o mês selecionado.")
 
 
 # ======================================================
